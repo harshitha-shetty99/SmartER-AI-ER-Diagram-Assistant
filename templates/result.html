@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result — ER Explainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                <rect x="3" y="13" width="10" height="7" rx="1.5" fill="none" stroke="#4FD1C5" stroke-width="1.6"/>
+                <rect x="19" y="13" width="10" height="7" rx="1.5" fill="none" stroke="#4FD1C5" stroke-width="1.6"/>
+                <path d="M16 9 L21 13.5 L16 18 L11 13.5 Z" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
+                <line x1="13" y1="16.5" x2="11" y2="13.5" stroke="#5E7090" stroke-width="1.2"/>
+                <line x1="19" y1="13.5" x2="19" y2="16.5" stroke="#5E7090" stroke-width="1.2"/>
+            </svg>
+            <span class="brand-name">ER&nbsp;Explainer</span>
+        </div>
+        <a href="/" class="btn-secondary">+ New diagram</a>
+    </header>
+
+    <main class="dashboard">
+        <p class="eyebrow" style="margin-bottom:4px;">Analysis complete</p>
+        <h1 style="font-size:28px; margin-bottom:0;">Your diagram, explained</h1>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <p class="card-label">Input · diagram</p>
+                <div class="diagram-frame">
+                    <span class="corner corner-tl"></span>
+                    <span class="corner corner-tr"></span>
+                    <span class="corner corner-bl"></span>
+                    <span class="corner corner-br"></span>
+                    <img src="{{ url_for('static', filename='uploads/' + image_filename) }}" alt="Uploaded ER diagram">
+                </div>
+                <p class="filename-tag">{{ image_filename }}</p>
+            </div>
+
+            <div class="card">
+                <p class="card-label">Explanation</p>
+                <div class="explanation">{{ explanation | safe }}</div>
+            </div>
+        </div>
+
+        <div class="card chat-panel">
+            <p class="card-label">Ask a follow-up</p>
+            <div id="chat-log"></div>
+            <form id="ask-form">
+                <input type="text" id="question-input" placeholder="e.g. What is an entity?" required>
+                <button type="submit">Ask</button>
+            </form>
+        </div>
+
+        <a href="/" class="back-link">← Upload another diagram</a>
+    </main>
+
+    <script>
+        document.getElementById('ask-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const input = document.getElementById('question-input');
+            const question = input.value;
+            const chatLog = document.getElementById('chat-log');
+
+            chatLog.innerHTML += `<div class="chat-question">${question}</div>`;
+            input.value = '';
+
+            const thinkingEl = document.createElement('div');
+            thinkingEl.className = 'chat-answer';
+            thinkingEl.textContent = 'Thinking...';
+            chatLog.appendChild(thinkingEl);
+
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: question })
+            });
+            const data = await response.json();
+            thinkingEl.innerHTML = data.answer;
+        });
+    </script>
+</body>
+</html>

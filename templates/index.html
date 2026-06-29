@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Explainer — AI ER Diagram Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                <rect x="3" y="13" width="10" height="7" rx="1.5" fill="none" stroke="#4FD1C5" stroke-width="1.6"/>
+                <rect x="19" y="13" width="10" height="7" rx="1.5" fill="none" stroke="#4FD1C5" stroke-width="1.6"/>
+                <path d="M16 9 L21 13.5 L16 18 L11 13.5 Z" fill="none" stroke="#E8A33D" stroke-width="1.6"/>
+                <line x1="13" y1="16.5" x2="11" y2="13.5" stroke="#5E7090" stroke-width="1.2"/>
+                <line x1="19" y1="13.5" x2="19" y2="16.5" stroke="#5E7090" stroke-width="1.2"/>
+            </svg>
+            <span class="brand-name">ER&nbsp;Explainer</span>
+        </div>
+    </header>
+
+    <main class="hero">
+        <p class="eyebrow">AI-powered · database tool</p>
+        <h1>Turn any ER diagram<br>into plain English.</h1>
+        <p class="hero-sub">Upload a photo or screenshot of an entity-relationship diagram. Get a clear breakdown of entities, attributes, and relationships in seconds — then ask follow-up questions.</p>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-zone">
+            <input type="file" name="diagram" id="file-input" accept="image/*" required hidden>
+            <label for="file-input" class="upload-label">
+                <span class="corner corner-tl"></span>
+                <span class="corner corner-tr"></span>
+                <span class="corner corner-bl"></span>
+                <span class="corner corner-br"></span>
+                <span class="upload-icon">⤓</span>
+                <span class="upload-text" id="upload-text">Click to upload a diagram</span>
+                <span class="upload-hint">PNG, JPG, or WEBP — hand-drawn welcome</span>
+            </label>
+            <button type="submit" class="btn-primary">Analyze diagram</button>
+        </form>
+    </main>
+
+    <script>
+        document.getElementById('file-input').addEventListener('change', function () {
+            const label = document.getElementById('upload-text');
+            if (this.files.length > 0) {
+                label.textContent = this.files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>
