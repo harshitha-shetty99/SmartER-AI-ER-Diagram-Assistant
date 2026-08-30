@@ -159,6 +159,8 @@ h1 {
 
 @media (max-width: 800px) {
   .dashboard-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 28px; }
+  .hero { padding: 50px 20px 40px; }
 }
 
 .card {
@@ -262,10 +264,16 @@ h1 {
   line-height: 1.6;
 }
 
-#ask-form { display: flex; gap: 10px; }
+#ask-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
 
 #ask-form input {
   flex: 1;
+  min-width: 0;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -282,9 +290,10 @@ h1 {
   background: var(--accent-teal);
   color: #0A2E2B;
   border: none;
-  padding: 0 22px;
+  padding: 12px 22px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
 #ask-form button:hover { opacity: 0.88; }
 
