@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, send_from_directory
 import os
 from werkzeug.utils import secure_filename
 from google import genai
@@ -15,6 +15,14 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+# Use /tmp on Linux (Render), static/uploads on Windows (local)
+if os.name == 'nt':  # Windows
+    UPLOAD_FOLDER = os.path.join('static', 'uploads')
+else:  # Linux / Render
+    UPLOAD_FOLDER = '/tmp'
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 PROMPT = """You are an expert in database design. Look at this ER (Entity-Relationship) diagram and explain it in plain English for a student audience.
 
@@ -65,20 +73,13 @@ def upload():
 
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
-
-        # Save to /tmp (writable on Render free tier)
-        filepath = os.path.join('/tmp', filename)
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
         file.save(filepath)
 
-        # Also save to static/uploads if running locally
-        local_upload = os.path.join('static', 'uploads', filename)
-        try:
-            os.makedirs('static/uploads', exist_ok=True)
-            file.stream.seek(0)
-            file.save(local_upload)
+        # Image URL — serve via static on Windows, via /image route on Render
+        if os.name == 'nt':
             image_url = url_for('static', filename='uploads/' + filename)
-        except Exception:
-            # On Render, serve image from /tmp via a route
+        else:
             image_url = url_for('serve_image', filename=filename)
 
         try:
@@ -95,7 +96,6 @@ def upload():
 
 @app.route('/image/<filename>')
 def serve_image(filename):
-    from flask import send_from_directory
     return send_from_directory('/tmp', filename)
 
 @app.route('/ask', methods=['POST'])
@@ -110,7 +110,7 @@ def ask():
     if not filename:
         return jsonify({'answer': 'No diagram found. Please upload one first.'})
 
-    filepath = os.path.join('/tmp', filename)
+    filepath = os.path.join(UPLOAD_FOLDER, filename)
     if not os.path.exists(filepath):
         return jsonify({'answer': 'Image not found. Please upload the diagram again.'})
 
@@ -138,5 +138,4 @@ Answer clearly and simply, referring back to the diagram where relevant. Keep it
         return jsonify({'answer': f'Something went wrong: {e}'})
 
 if __name__ == '__main__':
-    os.makedirs('static/uploads', exist_ok=True)
     app.run(debug=True)
