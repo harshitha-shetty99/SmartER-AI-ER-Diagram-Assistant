@@ -18,7 +18,7 @@
                 <line x1="13" y1="16.5" x2="11" y2="13.5" stroke="#5E7090" stroke-width="1.2"/>
                 <line x1="19" y1="13.5" x2="19" y2="16.5" stroke="#5E7090" stroke-width="1.2"/>
             </svg>
-            <span class="brand-name">Smart ER&nbsp;AI ER Diagram Assistant</span>
+            <span class="brand-name">Smart ER :&nbsp;AI ER Diagram Assistant</span>
         </div>
         <a href="/" class="btn-secondary">+ New diagram</a>
     </header>
@@ -35,7 +35,7 @@
                     <span class="corner corner-tr"></span>
                     <span class="corner corner-bl"></span>
                     <span class="corner corner-br"></span>
-                    <img src="{{ url_for('static', filename='uploads/' + image_filename) }}" alt="Uploaded ER diagram">
+                    <img src="{{ image_url }}" alt="Uploaded ER diagram" class="uploaded-image">
                 </div>
                 <p class="filename-tag">{{ image_filename }}</p>
             </div>

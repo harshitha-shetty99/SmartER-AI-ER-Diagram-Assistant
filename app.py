@@ -10,7 +10,6 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-secret-key-change-this")
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
@@ -35,7 +34,8 @@ def allowed_file(filename):
 def read_image(filepath):
     with open(filepath, "rb") as f:
         image_bytes = f.read()
-    mime_type = "image/png" if filepath.lower().endswith("png") else "image/jpeg"
+    ext = filepath.rsplit('.', 1)[1].lower()
+    mime_type = "image/png" if ext == "png" else "image/jpeg"
     return image_bytes, mime_type
 
 def get_explanation(filepath):
@@ -65,8 +65,21 @@ def upload():
 
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
-        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+
+        # Save to /tmp (writable on Render free tier)
+        filepath = os.path.join('/tmp', filename)
         file.save(filepath)
+
+        # Also save to static/uploads if running locally
+        local_upload = os.path.join('static', 'uploads', filename)
+        try:
+            os.makedirs('static/uploads', exist_ok=True)
+            file.stream.seek(0)
+            file.save(local_upload)
+            image_url = url_for('static', filename='uploads/' + filename)
+        except Exception:
+            # On Render, serve image from /tmp via a route
+            image_url = url_for('serve_image', filename=filename)
 
         try:
             raw_explanation = get_explanation(filepath)
@@ -76,9 +89,14 @@ def upload():
         except Exception as e:
             explanation = f"<p>Something went wrong while analyzing the diagram: {e}</p>"
 
-        return render_template('result.html', image_filename=filename, explanation=explanation)
+        return render_template('result.html', image_url=image_url, image_filename=filename, explanation=explanation)
 
     return redirect(url_for('index'))
+
+@app.route('/image/<filename>')
+def serve_image(filename):
+    from flask import send_from_directory
+    return send_from_directory('/tmp', filename)
 
 @app.route('/ask', methods=['POST'])
 def ask():
@@ -92,7 +110,9 @@ def ask():
     if not filename:
         return jsonify({'answer': 'No diagram found. Please upload one first.'})
 
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    filepath = os.path.join('/tmp', filename)
+    if not os.path.exists(filepath):
+        return jsonify({'answer': 'Image not found. Please upload the diagram again.'})
 
     try:
         image_bytes, mime_type = read_image(filepath)
@@ -118,5 +138,5 @@ Answer clearly and simply, referring back to the diagram where relevant. Keep it
         return jsonify({'answer': f'Something went wrong: {e}'})
 
 if __name__ == '__main__':
-    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+    os.makedirs('static/uploads', exist_ok=True)
     app.run(debug=True)
